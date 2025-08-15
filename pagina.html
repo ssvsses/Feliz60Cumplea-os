@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>¡Sorpresa 60 – Enrique!</title>
+
+  <!-- Fuentes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0d1117; --text:#ffffff; --muted:#e5e8ee;
+      --accent:#7bdcff; --accent-2:#57b3ff;
+      --ok:#7df7c4; --danger:#ff6b6b; --gold:#ffd166;
+      --radius:20px;
+    }
+    *{box-sizing:border-box;}
+    html, body {height:100%; margin:0;}
+    body{
+      font-family:Poppins, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif;
+      color:var(--text);
+      background: url('fondo.jpg') center/cover no-repeat fixed;
+      -webkit-tap-highlight-color: transparent;
+    }
+    audio{display:none}
+
+    /* App */
+    .app{
+      height:100dvh; max-width:560px; margin:0 auto;
+      display:grid; grid-template-rows: 1fr auto;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .slide{
+      display:none; height:100%;
+      padding:24px 18px 18px;
+      text-align:center; align-content:center;
+      background:rgba(0,0,0,0.5); /* capa oscura para contraste */
+      border-radius: var(--radius);
+    }
+    .slide.active{ display:grid }
+    .content{ position:relative; z-index:1 }
+
+    /* Tipografías grandes y legibles en móvil */
+    h1.big, h1.huge, h2, p{ text-shadow:2px 2px 6px rgba(0,0,0,0.85) }
+    h1.big{ font-size:clamp(32px, 9vw, 50px); line-height:1.1; margin:6px 0 8px; }
+    h2{ font-size:clamp(24px, 7vw, 34px); margin:8px 0; }
+    p{ color:var(--muted); font-size:clamp(18px, 5vw, 24px); margin:8px 0; }
+    .mini{ font-size:clamp(14px, 4vw, 18px); }
+    .huge{ font-weight:800; font-size:clamp(40px, 12vw, 70px); }
+
+    .card{
+      background:rgba(0,0,0,0.55);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:var(--radius); padding:16px;
+    }
+    img.media{
+      width:100%; border-radius:16px;
+      border:1px solid rgba(255,255,255,.14);
+      object-fit:cover; max-height:60dvh;
+    }
+
+    /* Barra de navegación inferior */
+    .bar{
+      display:flex; gap:10px; padding:12px;
+      backdrop-filter:saturate(160%) blur(8px);
+      background:rgba(13,17,23,.85);
+      border-top:1px solid rgba(255,255,255,.08);
+    }
+    .btn{
+      flex:1; padding:14px; font-weight:800; border:none;
+      border-radius:14px; cursor:pointer; color:#06131d;
+      background:linear-gradient(180deg, var(--accent), var(--accent-2));
+    }
+    .btn:active{ transform: translateY(1px) }
+    .btn.ghost{
+      flex:unset; min-width:110px; color:var(--text);
+      background:transparent; border:1px solid rgba(255,255,255,.18)
+    }
+
+    /* Confeti (canvas detrás) */
+    #confetti{ position:fixed; inset:0; pointer-events:none; z-index:0; }
+
+    /* Botón música */
+    .music{
+      position: fixed; top: 12px; right: 12px; z-index: 3;
+      border:1px solid rgba(255,255,255,.25); border-radius: 999px;
+      padding:10px 12px; font-weight:800;
+      background: rgba(0,0,0,.45); color:var(--text);
+      backdrop-filter:saturate(150%) blur(6px);
+      cursor:pointer;
+    }
+    .music.playing{ background:linear-gradient(180deg, var(--accent), var(--accent-2)); color:#06131d; }
+
+    @media (min-width: 561px){ body{ display:grid; place-items:center } }
+  </style>
+</head>
+<body>
+  <!-- Música (misma carpeta que el HTML) -->
+  <audio id="bgm" preload="auto" playsinline loop>
+    <source src="musica.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Confeti -->
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <!-- Botón música -->
+  <button id="musicBtn" class="music" aria-pressed="false" aria-label="Reproducir/pausar música">▶️</button>
+
+  <!-- App -->
+  <div class="app" role="application" aria-label="Sorpresa de cumpleaños">
+    <!-- 1 -->
+    <section class="slide active" data-step="1" aria-label="Felicidades">
+      <div class="content">
+        <h1 class="huge">🎉 Felicidades Enrique<br/>por tu 60 cumpleaños</h1>
+        <p class="mini">
+          Tu familia está muy orgullosa de ti; además, sabemos que este año es especial no solo por tu 60 cumpleaños,
+          <br/>sino por las buenas noticias que han ido llegando.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide" data-step="2" aria-label="Año especial">
+      <div class="content">
+        <h2>Como es un año especial…</h2>
+        <p class="big">…lo vamos a celebrar de una manera especial.</p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide" data-step="3" aria-label="Pista">
+      <div class="content card">
+        <h2>Primero, una pista 🕵️‍♂️</h2>
+        <p id="pista">Se suele comer cuscús, y creemos que llevas tiempo queriendo ir</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide" data-step="4" aria-label="Imagen pista">
+      <div class="content">
+        <img class="media" src="pista.jpg" alt="Pista del viaje"/>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide" data-step="5" aria-label="Pregunta destino">
+      <div class="content">
+        <h1 class="big">¿Sabes a dónde vamos? 🤔</h1>
+      </div>
+    </section>
+
+    <!-- 6 (falso destino) -->
+    <section class="slide" data-step="6" aria-label="Marrakech">
+      <div class="content">
+        <img class="media" src="marrakech.jpg" alt="Imagen de Marrakech"/>
+        <h1 class="big">Nos vamos todos a <span style="color:var(--gold)">Marrakech</span>…</h1>
+        <p>Prepara las maletas para el próximo <b>25 de agosto</b>.</p>
+        <p class="mini">
+          Te esperan muchas aventuras por el desierto, las dunas y charlas con los lugareños.
+          No olvides tu mochila y un gorro ☀️.
+        </p>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide" data-step="7" aria-label="Broma">
+      <div class="content">
+        <h1 class="big" style="color:var(--danger)">¡Es broma! 😂</h1>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide" data-step="8" aria-label="Anuncio real">
+      <div class="content">
+        <p class="big">Realmente nos vamos a la ciudad con más historia del mundo y que creemos que te va a hacer mucha ilusión…</p>
+        <h2>Nos vamos todos a…</h2>
+      </div>
+    </section>
+
+    <!-- 9 (destino real) -->
+    <section class="slide" data-step="9" aria-label="Roma">
+      <div class="content">
+        <img class="media" src="roma.jpg" alt="Roma, el Coliseo"/>
+        <h1 class="big">🇮🇹 ROMA</h1>
+      </div>
+    </section>
+
+    <!-- 10 (pizzas…) -->
+    <section class="slide" data-step="10" aria-label="Pizzas y risas">
+      <div class="content">
+        <p class="big">Te esperan muchas pizzas, pasta rica, risas con tu familia y los mejores monumentos del mundo, esperamos que te guste</p>
+        <img class="media" src="pizza.jpg" alt="Pizza italiana"/>
+      </div>
+    </section>
+
+    <!-- 11 (familia) -->
+    <section class="slide" data-step="11" aria-label="Familia">
+      <div class="content">
+        <img class="media" src="familia.jpg" alt="Foto familiar"/>
+      </div>
+    </section>
+
+    <!-- Barra inferior -->
+    <div class="bar" role="group" aria-label="Controles de navegación">
+      <button id="prev" class="btn ghost" aria-label="Anterior">Atrás</button>
+      <button id="next" class="btn" aria-label="Siguiente">Siguiente ➜</button>
+    </div>
+  </div>
+
+  <script>
+    /* ============ Slides ============ */
+    const slides = [...document.querySelectorAll('.slide')];
+    const nextBtn = document.getElementById('next');
+    const prevBtn = document.getElementById('prev');
+    let i = 0;
+
+    function setActive(index){
+      slides.forEach((s, idx)=> s.classList.toggle('active', idx === index));
+      i = index;
+    }
+    function next(){ if(i < slides.length - 1) setActive(i + 1) }
+    function prev(){ if(i > 0) setActive(i - 1) }
+
+    nextBtn.addEventListener('click', next);
+    prevBtn.addEventListener('click', prev);
+
+    // Tocar/tap en cualquier sitio de la slide (menos en IMG) avanza
+    slides.forEach(s => s.addEventListener('click', e => {
+      if(e.target.tagName !== 'IMG') next();
+    }));
+
+    /* ============ Confeti (solo 1ª y última) ============ */
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    let confettiPieces = [];
+    let lastSpawn = 0;
+    const SPAWN_INTERVAL = 280; // ms entre spawns
+    const PIECES_PER_SPAWN = 2; // pocas partículas
+    const MAX_PIECES = 60; // límite para no saturar
+
+    function resize(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize); resize();
+
+    function loopConfetti(ts){
+      // limpiar y dibujar
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      // spawnear solo en 1ª (0) y última (slides.length-1)
+      const confettiEnabled = (i === 0 || i === slides.length - 1);
+
+      if(confettiEnabled && (ts - lastSpawn > SPAWN_INTERVAL) && confettiPieces.length < MAX_PIECES){
+        lastSpawn = ts;
+        for(let k=0; k<PIECES_PER_SPAWN; k++){
+          confettiPieces.push({
+            x: Math.random()*canvas.width,
+            y: -20,
+            r: 3 + Math.random()*5,
+            c: `hsl(${Math.floor(Math.random()*360)}, 85%, 65%)`,
+            v: 0.5 + Math.random()*1,
+            w: (Math.random()-.5)*1
+          });
+        }
+      }
+
+      confettiPieces.forEach(p=>{
+        p.y += p.v;
+        p.x += Math.sin(p.y/15)*p.w;
+        ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+      });
+
+      // eliminar fuera de pantalla o si cambiamos a slide intermedia
+      confettiPieces = confettiPieces.filter(p => confettiEnabled && p.y < canvas.height + 10);
+
+      requestAnimationFrame(loopConfetti);
+    }
+    requestAnimationFrame(loopConfetti);
+
+    /* ============ Música ============ */
+    const bgm = document.getElementById('bgm');
+    const musicBtn = document.getElementById('musicBtn');
+
+    function setBtnState(playing){
+      musicBtn.classList.toggle('playing', playing);
+      musicBtn.textContent = playing ? '⏸️' : '▶️';
+      musicBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    }
+    function toggleMusic(){
+      if(!bgm.paused){
+        bgm.pause(); setBtnState(false);
+      } else {
+        bgm.play().then(()=> setBtnState(true)).catch(()=>{ /* ignorar bloqueo */ });
+      }
+    }
+    musicBtn.addEventListener('click', toggleMusic);
+
+    // Autoplay “suave”: primer gesto del usuario
+    function armAutoplayOnce(){
+      if(bgm.paused){
+        bgm.play().then(()=> setBtnState(true)).catch(()=>{});
+      }
+    }
+    // Intentar en primer click / pointer / touch / key
+    document.addEventListener('pointerdown', armAutoplayOnce, { once:true });
+    document.addEventListener('touchstart', armAutoplayOnce, { once:true });
+    document.addEventListener('keydown', armAutoplayOnce, { once:true });
+    nextBtn.addEventListener('click', armAutoplayOnce, { once:true });
+
+    // Si vuelve el foco a la pestaña e iba sonando, mantenemos el estado visual
+    document.addEventListener('visibilitychange', () => setBtnState(!bgm.paused));
+
+    /* ============ Init ============ */
+    setActive(0);
+  </script>
+</body>
+</html>
